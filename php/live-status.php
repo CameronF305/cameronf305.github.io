@@ -50,7 +50,10 @@ if (PHP_SAPI !== 'cli') {
     header('Cache-Control: no-store');
 }
 
-if ($FORCE_CHANNEL === '' && is_file($cacheFile) && (time() - filemtime($cacheFile)) < $CACHE_SECONDS) {
+$DEBUG = isset($_GET['debug']);
+$DIAG  = [];   // with ?debug=1: which check ran and whether the platform answered (never shows keys)
+
+if (!$DEBUG && $FORCE_CHANNEL === '' && is_file($cacheFile) && (time() - filemtime($cacheFile)) < $CACHE_SECONDS) {
     readfile($cacheFile);
     exit;
 }
@@ -85,7 +88,10 @@ function http_req($url, $headers = [], $body = null) {
 
 /* YouTube: returns the live video ID, or false if not live / check failed. */
 function youtube_live_video($handle) {
+    global $DIAG;
     $html = http_req('https://www.youtube.com/@' . $handle . '/live', ['Cookie: CONSENT=YES+1; SOCS=CAI']);
+    $DIAG['youtube_' . $handle] = $html === null ? 'FAILED to reach YouTube'
+        : (strpos($html, 'ytInitialData') !== false ? 'ok' : 'reached YouTube but got an unexpected page (consent/bot check?)');
     if ($html === null) return false;
     // When live, /live's canonical link points at the stream itself and the
     // page says isLiveNow:true (a scheduled/upcoming stream does not).
@@ -117,16 +123,20 @@ function app_token($name, $tokenUrl, $clientId, $clientSecret) {
 
 /* Kick: official API first, then the public channel page data ("livestream": null when offline). */
 function kick_is_live($slug) {
-    global $SECRETS;
+    global $SECRETS, $DIAG;
     $token = app_token('kick', 'https://id.kick.com/oauth/token',
                        $SECRETS['kick_client_id'] ?? '', $SECRETS['kick_client_secret'] ?? '');
     if ($token) {
         $json = http_req('https://api.kick.com/public/v1/channels?slug=' . urlencode($slug),
                          ['Authorization: Bearer ' . $token, 'Accept: application/json']);
         $data = $json ? json_decode($json, true) : null;
-        if (isset($data['data'][0])) return !empty($data['data'][0]['stream']['is_live']);
+        if (isset($data['data'][0])) { $DIAG['kick'] = 'ok (official API)'; return !empty($data['data'][0]['stream']['is_live']); }
+        $DIAG['kick_official'] = 'official API refused or failed, using fallback';
+    } elseif (!empty($SECRETS['kick_client_id'])) {
+        $DIAG['kick_official'] = 'could not get a Kick token (check the keys), using fallback';
     }
     $json = http_req('https://kick.com/api/v2/channels/' . $slug, ['Accept: application/json']);
+    $DIAG['kick'] = $json === null ? 'FAILED to reach Kick (fallback)' : 'ok (fallback)';
     if ($json === null) return false;
     $data = json_decode($json, true);
     return is_array($data) && !empty($data['livestream']);
@@ -134,22 +144,25 @@ function kick_is_live($slug) {
 
 /* Twitch: official Helix API first, then Twitch's public web GraphQL endpoint. */
 function twitch_is_live($login) {
-    global $SECRETS;
+    global $SECRETS, $DIAG;
     $id  = $SECRETS['twitch_client_id'] ?? '';
     $token = app_token('twitch', 'https://id.twitch.tv/oauth2/token', $id, $SECRETS['twitch_client_secret'] ?? '');
     if ($token) {
         $json = http_req('https://api.twitch.tv/helix/streams?user_login=' . urlencode($login),
                          ['Client-Id: ' . $id, 'Authorization: Bearer ' . $token]);
         $data = $json ? json_decode($json, true) : null;
-        if (is_array($data) && isset($data['data'])) return count($data['data']) > 0;
+        if (is_array($data) && isset($data['data'])) { $DIAG['twitch'] = 'ok (official API)'; return count($data['data']) > 0; }
+        $DIAG['twitch_official'] = 'official API refused or failed, using fallback';
+    } elseif (!empty($SECRETS['twitch_client_id'])) {
+        $DIAG['twitch_official'] = 'could not get a Twitch token (check the keys), using fallback';
     }
     $query = json_encode(['query' => 'query { user(login: "' . $login . '") { stream { id } } }']);
     $json = http_req('https://gql.twitch.tv/gql', [
         'Client-Id: kimne78kx3ncx6brgo4mv6wki5h1ko',
         'Content-Type: application/json',
     ], $query);
-    if ($json === null) return false;
-    $data = json_decode($json, true);
+    $data = $json ? json_decode($json, true) : null;
+    $DIAG['twitch'] = isset($data['data']['user']) ? 'ok (fallback)' : 'FAILED to reach Twitch (fallback)';
     return !empty($data['data']['user']['stream']['id']);
 }
 
@@ -188,6 +201,13 @@ $result = [
     'checkedAt'  => time(),
 ];
 
+if ($DEBUG) {
+    $result['debug'] = $DIAG + [
+        'keys_file_found' => is_file($SECRETS_FILE),
+        'curl_available'  => function_exists('curl_init'),
+    ];
+}
+
 $json = json_encode($result);
-if ($FORCE_CHANNEL === '') @file_put_contents($cacheFile, $json);
+if (!$DEBUG && $FORCE_CHANNEL === '') @file_put_contents($cacheFile, $json);
 echo $json;
