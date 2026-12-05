@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Live - CameronF305</title>
+        <link rel="icon" href="images/icon.ico">
+        <meta name="robots" content="index, follow">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="content-language" content="en-us">
+        <meta charset="utf-8" />
+        <meta name="DC.Language" content="en-us">
+        <meta name="keywords" content="cameronf305, chaoticcameron, cameron fields, live, livestream, stream, youtube, kick, twitch, saturday stream">
+        <meta name="description" content="Watch CameronF305 live! Streaming every Saturday at 6:00 PM ET on YouTube, Kick, and Twitch."> 
+        <meta name="DC.description" content="Watch CameronF305 live! Streaming every Saturday at 6:00 PM ET on YouTube, Kick, and Twitch."> 
+        <!--Social Media-->
+        <meta property="og:description" content="Watch CameronF305 live! Streaming every Saturday at 6:00 PM ET on YouTube, Kick, and Twitch."> 
+        <meta property="og:title" content="Live - CameronF305"> 
+        <meta property="og:url" content="https://www.cameronf305.com/live"> 
+        <meta property="og:type" content="website">
+        <meta property="og:image" content="https://www.cameronf305.com/images/Icon.png">
+        <!--Twitter-->
+        <meta property="twitter:card" content="summary_large_image">
+        <meta property="twitter:url" content="https://www.cameronf305.com/live">
+        <meta property="twitter:title" content="Live - CameronF305">  
+        <meta property="twitter:description" content="Watch CameronF305 live! Streaming every Saturday at 6:00 PM ET on YouTube, Kick, and Twitch."> 
+        <meta property="twitter:image" content="https://www.cameronf305.com/images/Icon.png"> 
+        <!--Styles-->
+        <link rel="stylesheet" type="text/css" href="css/navbar.css">
+        <link rel="stylesheet" type="text/css" href="css/general.css">
+        <link rel="stylesheet" type="text/css" href="css/links.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+        <style>
+            .live-status { text-align:center; margin: 0 auto 30px; max-width: 800px; padding: 0 4%; }
+            .live-status .status-line { font-family:"BAHNSCHRIFT", sans-serif; font-size:24px; color: rgb(235,235,235); margin: 8px 0; }
+            .live-status .status-sub { font-family:"BAHNSCHRIFT", sans-serif; font-size:16px; color: rgb(200,200,200); font-style: italic; margin: 4px 0 10px; }
+            .live-status .countdown { font-family:"ROBOTO", sans-serif; font-weight:bold; font-size:34px; color: var(--color-primary); text-shadow: 1px 1px 10px var(--shadow-primary); margin: 6px 0; }
+            .live-dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:#e53935; margin-right:8px; vertical-align:middle; animation: livepulse 1.4s infinite; }
+            @keyframes livepulse { 0%{box-shadow:0 0 0 0 rgba(229,57,53,.7);} 70%{box-shadow:0 0 0 12px rgba(229,57,53,0);} 100%{box-shadow:0 0 0 0 rgba(229,57,53,0);} }
+            .live-badge { display:none; font-family:"ROBOTO", sans-serif; font-weight:bold; font-size:13px; background:#e53935; color:#fff; border-radius:4px; padding:2px 7px; margin-left:10px; letter-spacing:.5px; }
+            .is-live .live-badge { display:inline-block; }
+            .is-live .link-element a { border-color:#e53935; box-shadow: 0 0 12px rgba(229,57,53,.45); }
+            .yt-embed { display:none; width:96%; max-width:800px; margin: 10px auto 20px; aspect-ratio:16/9; }
+            .yt-embed.show { display:block; }
+            .yt-embed iframe { width:100%; height:100%; border:0; border-radius:10px; }
+        </style>
+        <!--Analytics-->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-85DVHEQW72"></script>
+    </head>
+    <body class="links-body">
+        <header id="navbar" class="simple-nav">
+          <div id="sNavLogo">
+            <div class="s-navlogo">
+              <a href="/"><img src="images/CameronF305Logo.svg" alt="CameronF305"></a>
+            </div>
+          </div>
+          </header>
+      <div class="content">    
+        <content>
+            <section>
+                <div class="heading-lnk" id="liveHeading">
+                    <h1>Watch Chaos Weekly Live</h1>
+                    <p>Hosted by CameronF305: Every Saturday at 6:00 PM ET on YouTube, Kick, and Twitch!</p>
+                </div>
+            </section>
+            <section class="live-status" id="liveStatus">
+                <p class="status-line" id="statusLine">Checking stream status&hellip;</p>
+                <p class="countdown" id="countdown"></p>
+                <p class="status-sub" id="localTime"></p>
+            </section>
+            <div class="yt-embed" id="ytEmbed"></div>
+            <hr class="short-div">
+            <section>
+                <div class="heading-lnk">
+                    <h3>Where I'm Streaming</h3>
+                </div>
+                <div class="link-container">
+                    <div class="link-column live-platform" id="ytColumn">
+                        <div class="link-element">
+                            <a id="ytLink" href="https://www.youtube.com/@ChaoticCameron/live" rel="nofollow">
+                                <imgh>
+                                    <img src="images/dsplogos/YouTube_Logo_2017.svg" alt="YouTube Channel">
+                                    <hand id="ytHandle">@ChaoticCameron</hand>
+                                </imgh>
+                                <span class="link-button">Watch</span>
+                            </a>
+                        </div>
+                        <p>Watch on YouTube<span class="live-badge">LIVE</span></p>
+                        <ps id="ytNote">Streaming on my secondary channel</ps>
+                    </div>
+                    <div class="link-column live-platform">
+                        <div class="link-element">
+                            <a href="https://kick.com/CameronF305" rel="nofollow">
+                                <imgh>
+                                    <img src="images/linklogos/logo_kick_dark.svg" alt="Kick">
+                                    <hand>CameronF305</hand>
+                                </imgh>
+                                <span class="link-button">Watch</span>
+                            </a>
+                        </div>
+                        <p>Watch on Kick<span class="live-badge">LIVE</span></p>
+                        <ps>kick.com/CameronF305</ps>
+                    </div>
+                    <div class="link-column live-platform">
+                        <div class="link-element">
+                            <a href="https://www.twitch.tv/CameronF305" rel="nofollow">
+                                <imgh>
+                                    <img src="images/linklogos/logo_twitch.svg" alt="Twitch">
+                                    <hand>CameronF305</hand>
+                                </imgh>
+                                <span class="link-button">Watch</span>
+                            </a>
+                        </div>
+                        <p>Watch on Twitch<span class="live-badge">LIVE</span></p>
+                        <ps>twitch.tv/CameronF305</ps>
+                    </div>
+                </div>
+            </section>
+            <hr class="shorter-div">
+            <section>
+                <div class="heading-lnk">
+                    <h3>More from CameronF305</h3>
+                </div>
+                <div class="link-column">
+                    <p><a href="/links">All my links &amp; socials</a></p>
+                </div>
+            </section>
+        <div class="scrollToTop">
+          <a href="#top">
+            <i id="stt" class="bi bi-chevron-double-up"></i>
+          </a>
+        </div>
+        </content>
+      </div>        
+      <footer class="footer">
+        <div class="footer-container" id="footContSimple">
+          <div class="foot-text">
+            <a>
+              <p>&copy; <span id="year"></span> CameronF305</p>
+            </a>
+          </div>
+        </div>
+      </footer>
+      <script>
+        (function () {
+          /* ===== Settings ===== */
+          var STREAM_DAY = 6;            // 0 = Sunday ... 6 = Saturday
+          var STREAM_HOUR = 18;          // 6 PM (24-hour clock)
+          var STREAM_MINUTE = 0;
+          var STREAM_LENGTH_HOURS = 4;   // how long after start to say "should be live now"
+          var TZ = "America/New_York";
+          var STATUS_URL = "/php/live-status.php";
+          var CHANNELS = {
+            chaotic: { handle: "@ChaoticCameron", note: "Streaming on my secondary channel" },
+            main:    { handle: "@CameronF305",    note: "Streaming on my main channel today!" }
+          };
+
+          var yt = { channel: "chaotic", live: false, videoId: null };
+
+          document.getElementById("year").textContent = new Date().getFullYear();
+
+          /* ===== YouTube channel ===== */
+          function applyYouTube() {
+            var c = CHANNELS[yt.channel] || CHANNELS.chaotic;
+            var url = yt.videoId ? "https://www.youtube.com/watch?v=" + yt.videoId
+                                 : "https://www.youtube.com/" + c.handle + "/live";
+            document.getElementById("ytLink").href = url;
+            document.getElementById("ytHandle").textContent = c.handle;
+            document.getElementById("ytNote").textContent = c.note;
+            document.getElementById("ytColumn").classList.toggle("is-live", !!yt.live);
+
+            var embed = document.getElementById("ytEmbed");
+            if (yt.live && yt.videoId) {
+              if (embed.getAttribute("data-vid") !== yt.videoId) {
+                embed.innerHTML = '<iframe src="https://www.youtube.com/embed/' + yt.videoId +
+                  '?autoplay=1&mute=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="CameronF305 Live"></iframe>';
+                embed.setAttribute("data-vid", yt.videoId);
+              }
+              embed.classList.add("show");
+            } else {
+              embed.classList.remove("show");
+              embed.innerHTML = "";
+              embed.removeAttribute("data-vid");
+            }
+            updateSchedule();
+          }
+
+          // Manual override for links you share: live.html?yt=main or ?yt=chaotic
+          var forced = new URLSearchParams(location.search).get("yt");
+          if (forced === "main" || forced === "chaotic") yt.channel = forced;
+
+          function checkStatus() {
+            fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store" })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (d) {
+                if (!d) return;
+                yt.live = !!d.live;
+                yt.videoId = d.videoId || null;
+                if (!forced) yt.channel = d.channel === "main" ? "main" : "chaotic";
+                applyYouTube();
+              })
+              .catch(function () { /* keep the default channel */ });
+          }
+
+          /* ===== Schedule / countdown (always in Eastern Time) ===== */
+          function nyParts(ts) {
+            var p = {};
+            new Intl.DateTimeFormat("en-US", {
+              timeZone: TZ, hourCycle: "h23", weekday: "short",
+              year: "numeric", month: "numeric", day: "numeric",
+              hour: "numeric", minute: "numeric", second: "numeric"
+            }).formatToParts(new Date(ts)).forEach(function (x) { p[x.type] = x.value; });
+            var days = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+            return { y:+p.year, m:+p.month, d:+p.day, h:+p.hour, mi:+p.minute, s:+p.second, wd: days[p.weekday] };
+          }
+          function nyToUtc(y, m, d, h, mi) {
+            var guess = Date.UTC(y, m - 1, d, h, mi);
+            for (var i = 0; i < 2; i++) {
+              var p = nyParts(guess);
+              var asUtc = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+              guess = Date.UTC(y, m - 1, d, h, mi) - (asUtc - guess);
+            }
+            return guess;
+          }
+          function streamStartFor(offsetWeeks) {
+            var now = Date.now(), p = nyParts(now);
+            var daysAhead = (STREAM_DAY - p.wd + 7) % 7 + offsetWeeks * 7;
+            var base = new Date(Date.UTC(p.y, p.m - 1, p.d + daysAhead));
+            return nyToUtc(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate(), STREAM_HOUR, STREAM_MINUTE);
+          }
+          function fmt(ms) {
+            var s = Math.max(0, Math.floor(ms / 1000));
+            var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+            return (d ? d + "d " : "") + h + "h " + m + "m " + sec + "s";
+          }
+          function updateSchedule() {
+            var now = Date.now();
+            var DUR = STREAM_LENGTH_HOURS * 3600 * 1000;
+            var thisWeek = streamStartFor(0);   // today (if Saturday) or the coming Saturday
+            var lastStart = now >= thisWeek ? thisWeek : streamStartFor(-1);
+            var start = now >= thisWeek ? streamStartFor(1) : thisWeek;
+            var inWindow = now >= lastStart && now <= lastStart + DUR;
+
+            var line = document.getElementById("statusLine");
+            var cd = document.getElementById("countdown");
+            var local = document.getElementById("localTime");
+            var liveEls = document.querySelectorAll(".live-platform");
+
+            if (yt.live) {
+              line.innerHTML = '<span class="live-dot"></span>LIVE NOW! Pick a platform below';
+              cd.textContent = "";
+              local.textContent = "";
+              for (var i = 0; i < liveEls.length; i++) liveEls[i].classList.add("is-live");
+            } else if (inWindow) {
+              line.innerHTML = '<span class="live-dot"></span>It\'s stream time! I should be live (or starting) now';
+              cd.textContent = "";
+              local.textContent = "";
+              for (var j = 0; j < liveEls.length; j++) liveEls[j].classList.remove("is-live");
+            } else {
+              line.textContent = "Next stream starts in";
+              cd.textContent = fmt(start - now);
+              local.textContent = "That's " + new Date(start).toLocaleString(undefined, {
+                weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
+              }) + " your time";
+              for (var k = 0; k < liveEls.length; k++) liveEls[k].classList.remove("is-live");
+            }
+          }
+
+          applyYouTube();
+          checkStatus();
+          setInterval(updateSchedule, 1000);
+          setInterval(checkStatus, 60000);
+        })();
+      </script>
+      <script src="js/general.js"></script>
+    </body>
+</html>
