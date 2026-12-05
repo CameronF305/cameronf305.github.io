@@ -34,6 +34,7 @@
             .live-status .status-line { font-family:"BAHNSCHRIFT", sans-serif; font-size:24px; color: rgb(235,235,235); margin: 8px 0; }
             .live-status .status-sub { font-family:"BAHNSCHRIFT", sans-serif; font-size:16px; color: rgb(200,200,200); font-style: italic; margin: 4px 0 10px; }
             .live-status .countdown { font-family:"ROBOTO", sans-serif; font-weight:bold; font-size:34px; color: var(--color-primary); text-shadow: 1px 1px 10px var(--shadow-primary); margin: 6px 0; }
+            .live-status .status-line a { color: rgb(157, 204, 255); }
             .live-dot { display:inline-block; width:14px; height:14px; border-radius:50%; background:#e53935; margin-right:8px; vertical-align:middle; animation: livepulse 1.4s infinite; }
             @keyframes livepulse { 0%{box-shadow:0 0 0 0 rgba(229,57,53,.7);} 70%{box-shadow:0 0 0 12px rgba(229,57,53,0);} 100%{box-shadow:0 0 0 0 rgba(229,57,53,0);} }
             .live-badge { display:none; font-family:"ROBOTO", sans-serif; font-weight:bold; font-size:13px; background:#e53935; color:#fff; border-radius:4px; padding:2px 7px; margin-left:10px; letter-spacing:.5px; }
@@ -87,7 +88,7 @@
                         <p>Watch on YouTube<span class="live-badge">LIVE</span></p>
                         <ps id="ytNote">Streaming on my secondary channel</ps>
                     </div>
-                    <div class="link-column live-platform">
+                    <div class="link-column live-platform" id="kickColumn">
                         <div class="link-element">
                             <a href="https://kick.com/CameronF305" rel="nofollow">
                                 <imgh>
@@ -100,7 +101,7 @@
                         <p>Watch on Kick<span class="live-badge">LIVE</span></p>
                         <ps>kick.com/CameronF305</ps>
                     </div>
-                    <div class="link-column live-platform">
+                    <div class="link-column live-platform" id="twitchColumn">
                         <div class="link-element">
                             <a href="https://www.twitch.tv/CameronF305" rel="nofollow">
                                 <imgh>
@@ -143,30 +144,43 @@
       <script>
         (function () {
           /* ===== Settings ===== */
-          var STREAM_DAY = 6;            // 0 = Sunday ... 6 = Saturday
-          var STREAM_HOUR = 18;          // 6 PM (24-hour clock)
+          var STREAM_DAY = 6;             // 0 = Sunday ... 6 = Saturday
+          var STREAM_HOUR = 18;           // 6 PM (24-hour clock)
           var STREAM_MINUTE = 0;
-          var STREAM_LENGTH_HOURS = 4;   // how long after start to say "should be live now"
+          var WAITING_MINUTES = 5;        // "Waiting for CameronF305..." this long after start time
+          var POSTPONED_MINUTES = 60;     // then "postponed" for this long
+          var STREAM_COUNTS_FROM_MIN = 60; // a stream that started up to this many minutes early counts as this week's show
           var TZ = "America/New_York";
           var STATUS_URL = "/php/live-status.php";
+          var DISCORD = "https://discord.gg/SgqH9JNgUD";
           var CHANNELS = {
             chaotic: { handle: "@ChaoticCameron", note: "Streaming on my secondary channel" },
             main:    { handle: "@CameronF305",    note: "Streaming on my main channel today!" }
           };
 
-          var yt = { channel: "chaotic", live: false, videoId: null };
+          // Latest status from the server (defaults = nobody live, YouTube on @ChaoticCameron)
+          var st = { youtube: { channel: "chaotic", live: false, videoId: null },
+                     kick: { live: false }, twitch: { live: false }, anyLive: false, lastLiveAt: 0 };
+
+          // Manual override for links you share: live.html?yt=main or ?yt=chaotic
+          var forced = new URLSearchParams(location.search).get("yt");
+          if (forced === "main" || forced === "chaotic") st.youtube.channel = forced;
 
           document.getElementById("year").textContent = new Date().getFullYear();
 
-          /* ===== YouTube channel ===== */
-          function applyYouTube() {
+          /* ===== Platform cards ===== */
+          function applyPlatforms() {
+            var yt = st.youtube;
             var c = CHANNELS[yt.channel] || CHANNELS.chaotic;
-            var url = yt.videoId ? "https://www.youtube.com/watch?v=" + yt.videoId
-                                 : "https://www.youtube.com/" + c.handle + "/live";
-            document.getElementById("ytLink").href = url;
+            document.getElementById("ytLink").href = yt.videoId
+              ? "https://www.youtube.com/watch?v=" + yt.videoId
+              : "https://www.youtube.com/" + c.handle + "/live";
             document.getElementById("ytHandle").textContent = c.handle;
             document.getElementById("ytNote").textContent = c.note;
+
             document.getElementById("ytColumn").classList.toggle("is-live", !!yt.live);
+            document.getElementById("kickColumn").classList.toggle("is-live", !!st.kick.live);
+            document.getElementById("twitchColumn").classList.toggle("is-live", !!st.twitch.live);
 
             var embed = document.getElementById("ytEmbed");
             if (yt.live && yt.videoId) {
@@ -181,27 +195,27 @@
               embed.innerHTML = "";
               embed.removeAttribute("data-vid");
             }
-            updateSchedule();
+            updateStatus();
           }
-
-          // Manual override for links you share: live.html?yt=main or ?yt=chaotic
-          var forced = new URLSearchParams(location.search).get("yt");
-          if (forced === "main" || forced === "chaotic") yt.channel = forced;
 
           function checkStatus() {
             fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store" })
               .then(function (r) { return r.ok ? r.json() : null; })
               .then(function (d) {
                 if (!d) return;
-                yt.live = !!d.live;
-                yt.videoId = d.videoId || null;
-                if (!forced) yt.channel = d.channel === "main" ? "main" : "chaotic";
-                applyYouTube();
+                st.youtube.live = !!(d.youtube && d.youtube.live);
+                st.youtube.videoId = (d.youtube && d.youtube.videoId) || null;
+                if (!forced) st.youtube.channel = (d.youtube && d.youtube.channel === "main") ? "main" : "chaotic";
+                st.kick.live = !!(d.kick && d.kick.live);
+                st.twitch.live = !!(d.twitch && d.twitch.live);
+                st.anyLive = st.youtube.live || st.kick.live || st.twitch.live;
+                st.lastLiveAt = (d.lastLiveAt || 0) * 1000;
+                applyPlatforms();
               })
-              .catch(function () { /* keep the default channel */ });
+              .catch(function () { /* keep the last known status */ });
           }
 
-          /* ===== Schedule / countdown (always in Eastern Time) ===== */
+          /* ===== Schedule math (always in Eastern Time) ===== */
           function nyParts(ts) {
             var p = {};
             new Intl.DateTimeFormat("en-US", {
@@ -222,7 +236,7 @@
             return guess;
           }
           function streamStartFor(offsetWeeks) {
-            var now = Date.now(), p = nyParts(now);
+            var p = nyParts(Date.now());
             var daysAhead = (STREAM_DAY - p.wd + 7) % 7 + offsetWeeks * 7;
             var base = new Date(Date.UTC(p.y, p.m - 1, p.d + daysAhead));
             return nyToUtc(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate(), STREAM_HOUR, STREAM_MINUTE);
@@ -232,42 +246,65 @@
             var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
             return (d ? d + "d " : "") + h + "h " + m + "m " + sec + "s";
           }
-          function updateSchedule() {
+          function joinNames(list) {
+            if (list.length <= 1) return list.join("");
+            return list.slice(0, -1).join(", ") + (list.length > 2 ? "," : "") + " and " + list[list.length - 1];
+          }
+
+          /* ===== Status banner ===== */
+          function updateStatus() {
             var now = Date.now();
-            var DUR = STREAM_LENGTH_HOURS * 3600 * 1000;
+            var MIN = 60000;
             var thisWeek = streamStartFor(0);   // today (if Saturday) or the coming Saturday
             var lastStart = now >= thisWeek ? thisWeek : streamStartFor(-1);
-            var start = now >= thisWeek ? streamStartFor(1) : thisWeek;
-            var inWindow = now >= lastStart && now <= lastStart + DUR;
+            var nextStart = now >= thisWeek ? streamStartFor(1) : thisWeek;
+            var sinceStart = now - lastStart;
+
+            // Did a stream already happen for the most recent scheduled show?
+            var streamedThisShow = st.lastLiveAt >= lastStart - STREAM_COUNTS_FROM_MIN * MIN;
 
             var line = document.getElementById("statusLine");
             var cd = document.getElementById("countdown");
             var local = document.getElementById("localTime");
-            var liveEls = document.querySelectorAll(".live-platform");
+            var dot = '<span class="live-dot"></span>';
+            var discordLink = function (text) { return '<a href="' + DISCORD + '" rel="nofollow">' + text + '</a>'; };
 
-            if (yt.live) {
-              line.innerHTML = '<span class="live-dot"></span>LIVE NOW! Pick a platform below';
+            if (st.anyLive) {
+              var where = [];
+              if (st.youtube.live) where.push("YouTube");
+              if (st.kick.live) where.push("Kick");
+              if (st.twitch.live) where.push("Twitch");
+              line.innerHTML = dot + "LIVE NOW on " + joinNames(where) + "!";
               cd.textContent = "";
               local.textContent = "";
-              for (var i = 0; i < liveEls.length; i++) liveEls[i].classList.add("is-live");
-            } else if (inWindow) {
-              line.innerHTML = '<span class="live-dot"></span>It\'s stream time! I should be live (or starting) now';
-              cd.textContent = "";
-              local.textContent = "";
-              for (var j = 0; j < liveEls.length; j++) liveEls[j].classList.remove("is-live");
-            } else {
-              line.textContent = "Next stream starts in";
-              cd.textContent = fmt(start - now);
-              local.textContent = "That's " + new Date(start).toLocaleString(undefined, {
-                weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
-              }) + " your time";
-              for (var k = 0; k < liveEls.length; k++) liveEls[k].classList.remove("is-live");
+              return;
             }
+
+            if (!streamedThisShow && sinceStart < WAITING_MINUTES * MIN) {
+              line.innerHTML = "Waiting for CameronF305 to go Live (check the " + discordLink("Discord") + " to see if the show is cancelled)";
+              cd.textContent = "";
+              local.textContent = "";
+              return;
+            }
+
+            if (!streamedThisShow && sinceStart < (WAITING_MINUTES + POSTPONED_MINUTES) * MIN) {
+              line.innerHTML = "Chaos Weekly has been postponed (Check the " + discordLink("Discord Server") + " for details)";
+              cd.textContent = "";
+              local.textContent = "";
+              return;
+            }
+
+            // Otherwise: count down to the next show
+            line.textContent = "Next stream starts in";
+            cd.textContent = fmt(nextStart - now);
+            local.textContent = "That's " + new Date(nextStart).toLocaleString(undefined, {
+              weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"
+            }) + " your time";
           }
 
-          applyYouTube();
+          applyPlatforms();
           checkStatus();
-          setInterval(updateSchedule, 1000);
+          setInterval(updateStatus, 1000);
           setInterval(checkStatus, 60000);
         })();
       </script>
